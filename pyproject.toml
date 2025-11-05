@@ -1,0 +1,26 @@
+[project]
+name = "patchmatch"
+version = "0.1.0"
+authors = [
+    {name = "Marco Sánchez Beeckman", email = "marco.sanchez@uib.es"}
+]
+description = "A torch custom operator for patch matching"
+readme = "README.md"
+
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.6.0,<2.7.0"
+]
+
+[project.optional-dependencies]
+cli = [
+    "expecttest"
+]
+
+
+[build-system]
+requires = [
+    "setuptools",
+    "torch>=2.6.0,<2.7.0",
+]
+build-backend = "setuptools.build_meta"
