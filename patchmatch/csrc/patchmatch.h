@@ -4,30 +4,12 @@
 
 namespace patchmatch {
 
-at::Tensor patch_match(const at::Tensor &input,
-                       const at::Tensor &offset, int64_t nbrhd_h,
-                       int64_t nbrhd_w, int64_t stride_h,
-                       int64_t stride_w, int64_t pad_h, int64_t pad_w,
-                       int64_t dilation_h, int64_t dilation_w,
-                       int64_t offset_groups);
+std::tuple<at::Tensor, at::Tensor> patch_match(const at::Tensor &t1, const at::Tensor &t2, int64_t patch_size, int64_t n_iters);
 
-at::Tensor patch_match_symint(
-    const at::Tensor &input, const at::Tensor &offset, c10::SymInt nbrhd_h,
-    c10::SymInt nbrhd_w, c10::SymInt stride_h, c10::SymInt stride_w,
-    c10::SymInt pad_h, c10::SymInt pad_w, c10::SymInt dilation_h,
-    c10::SymInt dilation_w, c10::SymInt offset_groups);
+std::tuple<at::Tensor, at::Tensor> patch_match_symint(const at::Tensor &t1, const at::Tensor &t2, c10::SymInt patch_size, c10::SymInt n_iters);
 
-std::tuple<at::Tensor, at::Tensor> patch_match_backward(
-    const at::Tensor &grad_columns, const at::Tensor &input,
-    const at::Tensor &offset, int64_t nbrhd_h, int64_t nbrhd_w,
-    int64_t stride_h, int64_t stride_w, int64_t pad_h, int64_t pad_w,
-    int64_t dilation_h, int64_t dilation_w, int64_t offset_groups);
+std::tuple<at::Tensor, at::Tensor> patch_match_backward(const at::Tensor &t1, const at::Tensor &t2, const at::Tensor &shift_map, const at::Tensor &cost_map_grad, int64_t patch_size);
 
-std::tuple<at::Tensor, at::Tensor> patch_match_backward_symint(
-    const at::Tensor &grad_columns, const at::Tensor &input,
-    const at::Tensor &offset, c10::SymInt nbrhd_h, c10::SymInt nbrhd_w,
-    c10::SymInt stride_h, c10::SymInt stride_w, c10::SymInt pad_h,
-    c10::SymInt pad_w, c10::SymInt dilation_h, c10::SymInt dilation_w,
-    c10::SymInt offset_groups);
+std::tuple<at::Tensor, at::Tensor> patch_match_backward_symint(const at::Tensor &t1, const at::Tensor &t2, const at::Tensor &shift_map, const at::Tensor &cost_map_grad, c10::SymInt patch_size);
 
 } // namespace patchmatch

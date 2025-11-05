@@ -5,12 +5,13 @@
 #include <torch/library.h>
 #include <torch/types.h>
 
+
 namespace patchmatch {
 
 std::tuple<at::Tensor, at::Tensor> patch_match(const at::Tensor &t1,
                                                const at::Tensor &t2,
-                                               int patch_size,
-                                               int n_iters) {
+                                               int64_t patch_size,
+                                               int64_t n_iters) {
   static auto op =
       c10::Dispatcher::singleton()
           .findSchemaOrThrow(
@@ -35,7 +36,7 @@ std::tuple<at::Tensor, at::Tensor> patch_match_backward(const at::Tensor &t1,
                                                         const at::Tensor &t2,
                                                         const at::Tensor &shift_map,
                                                         const at::Tensor &cost_map_grad,
-                                                        int patch_size) {
+                                                        int64_t patch_size) {
   static auto op =
       c10::Dispatcher::singleton()
           .findSchemaOrThrow(

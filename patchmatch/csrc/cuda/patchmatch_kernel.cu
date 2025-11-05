@@ -34,8 +34,6 @@
 #include <torch/extension.h>
 #include <torch/library.h>
 
-#include <cmath>
-
 #include <cuda.h>
 #include <cuda_runtime.h>
 
@@ -279,8 +277,8 @@ __global__ void backward_kernel(at::PackedTensorAccessor32<T, 3, torch::Restrict
 
 void patchmatch_forward(const at::Tensor &t1,
                 const at::Tensor &t2,
-                int patch_size=3,
-                int n_iters=10,
+                int patch_size,
+                int n_iters,
                 at::Tensor shift_map,
                 at::Tensor cost_map) {
     at::cuda::CUDAGuard device_guard(t1.get_device());
@@ -338,7 +336,7 @@ void patchmatch_backward(const at::Tensor &t1,
 				         const at::Tensor &t2,
 				         const at::Tensor &shift_map,
 				         const at::Tensor &cost_map_grad,
-				         int patch_size=3,
+				         int patch_size,
                          at::Tensor grad_t1,
                          at::Tensor grad_t2) {
     at::cuda::CUDAGuard device_guard(t1.get_device());
@@ -605,8 +603,8 @@ __global__ void backward_kernel(at::PackedTensorAccessor32<T, 3, torch::Restrict
 
 std::tuple<at::Tensor, at::Tensor> patchmatch_forward_kernel(const at::Tensor &t1,
                                                              const at::Tensor &t2,
-                                                             int patch_size=3,
-                                                             int n_iters=10) {
+                                                             int64_t patch_size,
+                                                             int64_t n_iters) {
 
     at::Tensor t1_c = t1.contiguous();
     at::Tensor t2_c = t2.contiguous();
@@ -617,7 +615,7 @@ std::tuple<at::Tensor, at::Tensor> patchmatch_forward_kernel(const at::Tensor &t
     TORCH_CHECK(t1_c.size(1) == t2_c.size(1));
     TORCH_CHECK(t1_c.is_cuda(), "Input must be a CUDA tensor");
 
-    at::DeviceGuard guard(input_c.device());
+    at::DeviceGuard guard(t1_c.device());
 
     const int batch_sz = t1_c.size(0);
     const int in_channels = t1_c.size(1);
@@ -640,7 +638,7 @@ std::tuple<at::Tensor, at::Tensor> patchmatch_backward_kernel(const at::Tensor &
 				                                              const at::Tensor &t2,
 				                                              const at::Tensor &shift_map,
 				                                              const at::Tensor &cost_map_grad,
-				                                              int patch_size=3) {
+				                                              int64_t patch_size) {
     at::Tensor t1_c = t1.contiguous();
     at::Tensor t2_c = t2.contiguous();
 

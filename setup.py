@@ -12,6 +12,11 @@ from torch.utils.cpp_extension import (
 
 library_name = "patchmatch"
 
+# if torch.__version__ >= "2.6.0":
+#     py_limited_api = True
+# else:
+#     py_limited_api = False
+
 
 def get_extensions():
     debug_mode = os.getenv("DEBUG", "0") == "1"
@@ -41,9 +46,9 @@ def get_extensions():
     extensions_dir = os.path.join(this_dir, library_name, "csrc")
     sources = list(glob.glob(os.path.join(extensions_dir, "*.cpp")))
 
-    # extensions_cpu_dir = os.path.join(extensions_dir, "cpu")
-    # cpp_sources = list(glob.glob(os.path.join(extensions_cpu_dir, "*.cpp")))
-    # sources += cpp_sources
+    extensions_cpu_dir = os.path.join(extensions_dir, "cpu")
+    cpp_sources = list(glob.glob(os.path.join(extensions_cpu_dir, "*.cpp")))
+    sources += cpp_sources
 
     extensions_cuda_dir = os.path.join(extensions_dir, "cuda")
     cuda_sources = list(glob.glob(os.path.join(extensions_cuda_dir, "*.cu")))
@@ -56,7 +61,7 @@ def get_extensions():
             sources,
             extra_compile_args=extra_compile_args,
             extra_link_args=extra_link_args,
-            # py_limited_api=True
+            # py_limited_api=py_limited_api,
         )
     ]
 
@@ -67,5 +72,5 @@ setup(
     packages=find_packages(),
     ext_modules=get_extensions(),
     cmdclass={"build_ext": BuildExtension},
-    # options={"bdist_wheel": {"py_limited_api": "cp312"}}
+    # options={"bdist_wheel": {"py_limited_api": "cp312"}} if py_limited_api else {}
 )

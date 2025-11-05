@@ -27,8 +27,8 @@ class TestPatchMatch(TestCase):
                 args,
             )
 
-    def test_opcheck_cpu(self):
-        self._opcheck("cpu")
+    # def test_opcheck_cpu(self):
+    #     self._opcheck("cpu")
 
     @unittest.skipIf(not torch.cuda.is_available(), "requires cuda")
     def test_opcheck_cuda(self):

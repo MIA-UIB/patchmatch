@@ -7,8 +7,8 @@ __all__ = ["patch_match"]
 def patch_match(
     t1: Tensor,
     t2: Tensor,
-    patch_size: int,
-    n_iters: int
+    patch_size: int = 3,
+    n_iters: int = 10
 ) -> Tensor:
     return torch.ops.patchmatch.patch_match.default(
         t1, t2, patch_size, n_iters
@@ -30,12 +30,12 @@ def _(t1, t2, patch_size, n_iters):
     out_h = t1.size(2)
     out_w = t2.size(3)
 
-    shift_map = torch.empty((input.size(0), 2, k_neighbours, out_h, out_w), dtype=torch.int32, device=t1.device)
-    cost_map = torch.empty((input.size(0), k_neighbours, out_h, out_w), dtype=t1.dtype, device=t1.device)
+    shift_map = torch.empty((t1.size(0), 2, k_neighbours, out_h, out_w), dtype=torch.int32, device=t1.device)
+    cost_map = torch.empty((t1.size(0), k_neighbours, out_h, out_w), dtype=t1.dtype, device=t1.device)
     return shift_map, cost_map
 
 
-def _backward(ctx, grad):
+def _backward(ctx, shift_map_grad, cost_map_grad):
     t1, t2, shift_map = ctx.saved_tensors
     grad_t1, grad_t2 = None, None
     if ctx.needs_input_grad[0] or ctx.needs_input_grad[1]:
@@ -44,7 +44,7 @@ def _backward(ctx, grad):
                 t1,
                 t2,
                 shift_map,
-                grad,
+                cost_map_grad,
                 ctx.patch_size
             )
         )
@@ -62,10 +62,10 @@ def _setup_context(ctx, inputs, output):
     ctx.patch_size = patch_size
     saved_t1, saved_t2, saved_shifts = None, None, None
     if ctx.needs_input_grad[0] or ctx.needs_input_grad[1]:
-        saved_input = input
-        saved_offset = offset
+        saved_t1 = t1
+        saved_t2 = t2
         saved_shifts = shift_map
-    ctx.save_for_backward(saved_input, saved_offset, shift_map)
+    ctx.save_for_backward(saved_t1, saved_t2, saved_shifts)
 
 
 torch.library.register_autograd(
@@ -75,9 +75,7 @@ torch.library.register_autograd(
 )
 
 
-@torch.library.register_fake(
-    "patch_match::patch_match_backward"
-)
+@torch.library.register_fake("patchmatch::patch_match_backward")
 def _(
     t1,
     t2,
