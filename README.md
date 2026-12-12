@@ -63,7 +63,7 @@ the [GitHub releases](https://github.com/MIA-UIB/patchmatch/releases). With uv:
 
 ```toml
 [tool.uv.sources]
-patchmatch = { url = "https://github.com/MIA-UIB/patchmatch/releases/download/v1.0.0rc1/patchmatch-1.0.0rc1-cp310-abi3-manylinux_2_28_x86_64.whl" }
+patchmatch = { url = "https://github.com/MIA-UIB/patchmatch/releases/download/v1.0.0/patchmatch-1.0.0-cp310-abi3-manylinux_2_28_x86_64.whl" }
 ```
 
 or `pip install <wheel URL>`.

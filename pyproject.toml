@@ -1,6 +1,6 @@
 [project]
 name = "patchmatch"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "PatchMatch k-nearest patch search: a PyTorch custom operator (CUDA, LibTorch stable ABI)"
 readme = "README.md"
 license = "MIT"
